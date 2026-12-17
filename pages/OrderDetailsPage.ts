@@ -24,6 +24,12 @@ export class OrderDetailsPage extends BasePage {
   }
 
   productRow(name: string): Locator {
-    return this.productRows.filter({ has: this.page.locator('td', { hasText: exactText(name) }) });
+    return this.productRows.filter({ has: this.page.locator('td.name a', { hasText: exactText(name) }) });
+  }
+
+  /** Cells hold a hidden label, e.g. "Quantity: 3" -> returns "3". */
+  async cellValue(name: string, column: 'price' | 'quantity' | 'total'): Promise<string> {
+    const text = await this.productRow(name).locator(`td.${column}`).innerText();
+    return text.replace(/^[^:]*:/, '').trim();
   }
 }
