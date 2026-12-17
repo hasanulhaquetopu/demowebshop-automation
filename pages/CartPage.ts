@@ -1,5 +1,6 @@
 import { Page, Locator } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { exactText } from '../utils/text';
 
 /** Shopping cart page (/cart). */
 export class CartPage extends BasePage {
@@ -21,7 +22,7 @@ export class CartPage extends BasePage {
   }
 
   row(productName: string): Locator {
-    return this.rows.filter({ has: this.page.locator('a.product-name', { hasText: productName }) });
+    return this.rows.filter({ has: this.page.locator('a.product-name', { hasText: exactText(productName) }) });
   }
 
   productName(productName: string): Locator {

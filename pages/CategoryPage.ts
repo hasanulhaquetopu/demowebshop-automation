@@ -1,5 +1,6 @@
 import { Page, Locator } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { exactText } from '../utils/text';
 
 /** A product listing page reached from the top menu (Books, Computers, ...). */
 export class CategoryPage extends BasePage {
@@ -18,10 +19,10 @@ export class CategoryPage extends BasePage {
   }
 
   productLink(name: string): Locator {
-    return this.productTitles.filter({ hasText: name });
+    return this.productTitles.filter({ hasText: exactText(name) });
   }
 
   async openProduct(name: string): Promise<void> {
-    await this.productLink(name).first().click();
+    await this.productLink(name).click();
   }
 }
