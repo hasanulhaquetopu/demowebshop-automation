@@ -1,0 +1,28 @@
+{
+  "name": "demowebshop-automation",
+  "version": "1.0.0",
+  "description": "UI automation (Playwright + POM) and API automation (Postman + Newman) for Demo Web Shop and JSONPlaceholder",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/run-ui.mjs",
+    "test:headed": "node scripts/run-ui.mjs --headed",
+    "report:allure": "allure generate allure-results --clean -o allure-report",
+    "report:allure:open": "allure open allure-report",
+    "report:html:open": "playwright show-report playwright-report"
+  },
+  "keywords": [
+    "playwright",
+    "pom",
+    "allure",
+    "postman",
+    "newman"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
+    "typescript": "^7.0.2"
+  }
+}
