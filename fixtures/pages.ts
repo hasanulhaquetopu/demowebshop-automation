@@ -4,6 +4,10 @@ import { RegisterPage } from '../pages/RegisterPage';
 import { CategoryPage } from '../pages/CategoryPage';
 import { ProductPage } from '../pages/ProductPage';
 import { CartPage } from '../pages/CartPage';
+import { SearchPage } from '../pages/SearchPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
+import { OrderCompletedPage } from '../pages/OrderCompletedPage';
+import { OrderDetailsPage } from '../pages/OrderDetailsPage';
 
 /** Page objects injected into tests as fixtures. */
 type Pages = {
@@ -12,6 +16,10 @@ type Pages = {
   categoryPage: CategoryPage;
   productPage: ProductPage;
   cartPage: CartPage;
+  searchPage: SearchPage;
+  checkoutPage: CheckoutPage;
+  orderCompletedPage: OrderCompletedPage;
+  orderDetailsPage: OrderDetailsPage;
 };
 
 export const test = base.extend<Pages>({
@@ -29,6 +37,18 @@ export const test = base.extend<Pages>({
   },
   cartPage: async ({ page }, use) => {
     await use(new CartPage(page));
+  },
+  searchPage: async ({ page }, use) => {
+    await use(new SearchPage(page));
+  },
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
+  },
+  orderCompletedPage: async ({ page }, use) => {
+    await use(new OrderCompletedPage(page));
+  },
+  orderDetailsPage: async ({ page }, use) => {
+    await use(new OrderDetailsPage(page));
   },
 });
 
