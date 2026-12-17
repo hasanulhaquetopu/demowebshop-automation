@@ -9,9 +9,15 @@
     "test:q2": "node scripts/run-ui.mjs tests/q2-register-add-to-cart.spec.ts",
     "test:q3": "node scripts/run-ui.mjs tests/q3-search-checkout-e2e.spec.ts",
     "test:headed": "node scripts/run-ui.mjs --headed",
+    "test:api": "node scripts/run-api.mjs",
+    "test:api:get": "node scripts/run-api.mjs --folder \"01 - GET All Users\"",
+    "test:api:put": "node scripts/run-api.mjs --folder \"02 - PUT Update User by ID\"",
+    "test:all": "node scripts/run-all.mjs",
     "report:allure": "allure generate allure-results --clean -o allure-report",
     "report:allure:open": "allure open allure-report",
-    "report:html:open": "playwright show-report playwright-report"
+    "report:html:open": "playwright show-report playwright-report",
+    "report:api:allure:open": "allure open api-tests/reports/allure-report",
+    "report:api:html:open": "open api-tests/reports/api-report.html"
   },
   "keywords": [
     "playwright",
