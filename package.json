@@ -26,6 +26,9 @@
     "@types/node": "^26.6.12",
     "allure-commandline": "^2.46.2",
     "allure-playwright": "^3.16.0",
+    "newman": "^6.2.3",
+    "newman-reporter-allure": "^3.16.0",
+    "newman-reporter-htmlextra": "^1.23.1",
     "typescript": "^7.0.2"
   }
 }
