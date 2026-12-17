@@ -1,0 +1,266 @@
+{
+  "info": {
+    "_postman_id": "32b7b24d-6d9d-4e97-90f8-dd049b0d0a71",
+    "name": "JSONPlaceholder Users API",
+    "description": "Part C - API automation for https://jsonplaceholder.typicode.com/users\n\n1. GET all users and validate the response, save one user's id to `userId`.\n2. PUT /users/{{userId}} updating only name, email and company.name with dynamic data, then validate the response.\n\nRun the requests in order (the PUT depends on the GET). Every request validates its status code.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - GET All Users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ---------- Mandatory: status code ----------",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is JSON\", function () {",
+              "    pm.response.to.have.header(\"Content-Type\");",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+              "});",
+              "",
+              "const users = pm.response.json();",
+              "",
+              "pm.test(\"Response is a non-empty array\", function () {",
+              "    pm.expect(users).to.be.an(\"array\");",
+              "    pm.expect(users.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"Response contains user information\", function () {",
+              "    users.forEach(function (user) {",
+              "        pm.expect(user).to.be.an(\"object\");",
+              "        pm.expect(user).to.include.all.keys(\"username\", \"address\", \"phone\", \"website\", \"company\");",
+              "        pm.expect(user.address).to.include.all.keys(\"street\", \"city\", \"zipcode\");",
+              "        pm.expect(user.company).to.have.property(\"name\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Each user has an id, name and email\", function () {",
+              "    users.forEach(function (user) {",
+              "        pm.expect(user, \"user \" + JSON.stringify(user)).to.include.all.keys(\"id\", \"name\", \"email\");",
+              "        pm.expect(user.id).to.be.a(\"number\").and.to.be.above(0);",
+              "        pm.expect(user.name).to.be.a(\"string\").and.not.to.be.empty;",
+              "        pm.expect(user.email).to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/);",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"User ids are unique\", function () {",
+              "    const ids = users.map(function (u) { return u.id; });",
+              "    pm.expect(new Set(ids).size).to.eql(ids.length);",
+              "});",
+              "",
+              "// ---------- Step 2: pick one user and save its id ----------",
+              "const selectedUser = users[Math.floor(Math.random() * users.length)];",
+              "pm.collectionVariables.set(\"userId\", selectedUser.id);",
+              "pm.collectionVariables.set(\"selectedUser\", JSON.stringify(selectedUser));",
+              "console.log(\"Selected user id:\", selectedUser.id, \"-\", selectedUser.name);",
+              "",
+              "pm.test(\"A user id was saved to the 'userId' variable\", function () {",
+              "    pm.expect(Number(pm.collectionVariables.get(\"userId\"))).to.eql(selectedUser.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "description": "Get all users, validate the list and save one user's id to the `userId` collection variable."
+      },
+      "response": []
+    },
+    {
+      "name": "02 - PUT Update User by ID",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Step 3/4: use the saved id and build the PUT body.",
+              "// PUT replaces the whole resource, so we send the user we read in the GET request",
+              "// and change ONLY name, email and company.name (with dynamic data).",
+              "",
+              "function buildPayload(user) {",
+              "    const updatedName = pm.variables.replaceIn(\"{{$randomFirstName}} {{$randomLastName}}\");",
+              "    const updatedEmail = pm.variables.replaceIn(\"{{$randomUserName}}\").toLowerCase().replace(/[^a-z0-9._]/g, \"\")",
+              "        + \".\" + Date.now() + \"@example.com\";",
+              "    const updatedCompany = pm.variables.replaceIn(\"{{$randomCompanyName}}\");",
+              "",
+              "    const payload = JSON.parse(JSON.stringify(user));",
+              "    payload.name = updatedName;",
+              "    payload.email = updatedEmail;",
+              "    payload.company = Object.assign({}, payload.company, { name: updatedCompany });",
+              "",
+              "    pm.collectionVariables.set(\"updatedName\", updatedName);",
+              "    pm.collectionVariables.set(\"updatedEmail\", updatedEmail);",
+              "    pm.collectionVariables.set(\"updatedCompanyName\", updatedCompany);",
+              "    pm.collectionVariables.set(\"updatePayload\", JSON.stringify(payload, null, 2));",
+              "    console.log(\"PUT /users/\" + user.id, \"->\", updatedName, \"|\", updatedEmail, \"|\", updatedCompany);",
+              "}",
+              "",
+              "const savedUser = pm.collectionVariables.get(\"selectedUser\");",
+              "if (pm.collectionVariables.get(\"userId\") && savedUser) {",
+              "    buildPayload(JSON.parse(savedUser));",
+              "} else {",
+              "    // Request run on its own (e.g. newman --folder \"02 - PUT Update User by ID\"):",
+              "    // fetch the users first so this request is still independent.",
+              "    const baseUrl = pm.variables.get(\"baseUrl\");",
+              "    pm.sendRequest(baseUrl + \"/users\", function (err, res) {",
+              "        if (err || res.code !== 200) {",
+              "            throw new Error(\"Could not load users for the PUT request: \" + (err || res.code));",
+              "        }",
+              "        const users = res.json();",
+              "        const user = users[Math.floor(Math.random() * users.length)];",
+              "        pm.collectionVariables.set(\"userId\", user.id);",
+              "        pm.collectionVariables.set(\"selectedUser\", JSON.stringify(user));",
+              "        buildPayload(user);",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ---------- Mandatory: status code ----------",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "const savedId = Number(pm.collectionVariables.get(\"userId\"));",
+              "const original = JSON.parse(pm.collectionVariables.get(\"selectedUser\"));",
+              "",
+              "pm.test(\"Request URL uses the saved userId\", function () {",
+              "    pm.expect(pm.request.url.getPath()).to.eql(\"/users/\" + savedId);",
+              "});",
+              "",
+              "pm.test(\"Returned id is the same as the saved userId\", function () {",
+              "    pm.expect(body.id).to.eql(savedId);",
+              "});",
+              "",
+              "pm.test(\"Phone is not empty\", function () {",
+              "    pm.expect(body).to.have.property(\"phone\");",
+              "    pm.expect(body.phone).to.be.a(\"string\").and.not.to.be.empty;",
+              "});",
+              "",
+              "pm.test(\"Returned name matches the updated name\", function () {",
+              "    pm.expect(body.name).to.eql(pm.collectionVariables.get(\"updatedName\"));",
+              "});",
+              "",
+              "pm.test(\"Returned email matches the updated email\", function () {",
+              "    pm.expect(body.email).to.eql(pm.collectionVariables.get(\"updatedEmail\"));",
+              "});",
+              "",
+              "pm.test(\"Returned company.name matches the updated company name\", function () {",
+              "    pm.expect(body.company.name).to.eql(pm.collectionVariables.get(\"updatedCompanyName\"));",
+              "});",
+              "",
+              "pm.test(\"Fields that were not updated are unchanged\", function () {",
+              "    pm.expect(body.username).to.eql(original.username);",
+              "    pm.expect(body.phone).to.eql(original.phone);",
+              "    pm.expect(body.website).to.eql(original.website);",
+              "    pm.expect(body.address).to.eql(original.address);",
+              "    pm.expect(body.company.catchPhrase).to.eql(original.company.catchPhrase);",
+              "    pm.expect(body.company.bs).to.eql(original.company.bs);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=UTF-8"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{updatePayload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/{{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ]
+        },
+        "description": "Update only name, email and company.name of the saved user (dynamic values) and validate the response."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "selectedUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "updatedName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "updatedEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "updatedCompanyName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "updatePayload",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
