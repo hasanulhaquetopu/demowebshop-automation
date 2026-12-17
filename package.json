@@ -7,6 +7,7 @@
     "test": "node scripts/run-ui.mjs",
     "test:q1": "node scripts/run-ui.mjs tests/q1-invalid-login.spec.ts",
     "test:q2": "node scripts/run-ui.mjs tests/q2-register-add-to-cart.spec.ts",
+    "test:q3": "node scripts/run-ui.mjs tests/q3-search-checkout-e2e.spec.ts",
     "test:headed": "node scripts/run-ui.mjs --headed",
     "report:allure": "allure generate allure-results --clean -o allure-report",
     "report:allure:open": "allure open allure-report",
