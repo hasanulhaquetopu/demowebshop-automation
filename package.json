@@ -17,7 +17,8 @@
     "report:allure:open": "allure open allure-report",
     "report:html:open": "playwright show-report playwright-report",
     "report:api:allure:open": "allure open api-tests/reports/allure-report",
-    "report:api:html:open": "open api-tests/reports/api-report.html"
+    "report:api:html:open": "open api-tests/reports/api-report.html",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "playwright",
